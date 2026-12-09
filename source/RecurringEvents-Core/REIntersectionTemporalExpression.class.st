@@ -32,8 +32,20 @@ REIntersectionTemporalExpression >> expressions: aCollection [
 ]
 
 { #category : 'testing' }
+REIntersectionTemporalExpression >> hasTimesOfDay [
+
+	^ expressions anySatisfy: [ :each | each hasTimesOfDay ]
+]
+
+{ #category : 'testing' }
 REIntersectionTemporalExpression >> includes: aDateAndTime [
 	^ expressions allSatisfy: [ :each | each includes: aDateAndTime ]
+]
+
+{ #category : 'testing' }
+REIntersectionTemporalExpression >> includesNothingFrom: aDateAndTime [
+
+	^ expressions anySatisfy: [ :each | each includesNothingFrom: aDateAndTime ]
 ]
 
 { #category : 'private' }
@@ -55,6 +67,19 @@ REIntersectionTemporalExpression >> nextOccurrenceAfter: aDateAndTime [
 	[ candidate := self maxNextOccurrenceAfter: candidate.
 	  candidate notNil and: [ (self includes: candidate) not ] ] whileTrue.
 	^ candidate
+]
+
+{ #category : 'accessing' }
+REIntersectionTemporalExpression >> nextTimeAfter: aDateAndTime [
+	"the earliest next time of my parts with times of day. The parts without them only
+	filter those times (#includes:): every hour on workdays is every hour, of which the
+	workdays count"
+
+	| times |
+	times := (expressions select: [ :each | each hasTimesOfDay ])
+		         collect: [ :each | each nextTimeAfter: aDateAndTime ].
+	(times isEmpty or: [ times includes: nil ]) ifTrue: [ ^ nil ].
+	^ times detectMin: [ :each | each ]
 ]
 
 { #category : 'printing' }

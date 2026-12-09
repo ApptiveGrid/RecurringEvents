@@ -32,6 +32,14 @@ REDurationExpression >> duration: anObject [
 ]
 
 { #category : 'testing' }
+REDurationExpression >> hasTimesOfDay [
+	"my times are my start and every whole number of durations after it, at whatever time of
+	day that comes to"
+
+	^ true
+]
+
+{ #category : 'testing' }
 REDurationExpression >> includes: aDateAndTime [
 	^ aDateAndTime >= start and: [ ((aDateAndTime - start) / duration) isInteger ]
 ]
@@ -44,9 +52,14 @@ REDurationExpression >> initialize [
 
 { #category : 'accessing' }
 REDurationExpression >> nextOccurrenceAfter: aDateAndTime [
-	^ aDateAndTime
-		ifNotNil: [ aDateAndTime + duration ]
-		ifNil: [ start ]
+	"the first of my times strictly after aDateAndTime: my start, or my start and a whole
+	number of durations after it, as #includes: has them"
+
+	| periods |
+	aDateAndTime ifNil: [ ^ start ].
+	aDateAndTime < start ifTrue: [ ^ start ].
+	periods := ((aDateAndTime - start) / duration) floor + 1.
+	^ start + (duration * periods)
 ]
 
 { #category : 'printing' }

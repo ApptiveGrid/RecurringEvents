@@ -36,6 +36,12 @@ REDifferenceTemporalExpression >> excluded: anExpression [
 	excluded := anExpression
 ]
 
+{ #category : 'testing' }
+REDifferenceTemporalExpression >> hasTimesOfDay [
+
+	^ included hasTimesOfDay
+]
+
 { #category : 'accessing' }
 REDifferenceTemporalExpression >> included [
 	^ included
@@ -51,6 +57,12 @@ REDifferenceTemporalExpression >> includes: aDateAndTime [
 	^ (included includes: aDateAndTime) and: [ (excluded includes: aDateAndTime) not ]
 ]
 
+{ #category : 'testing' }
+REDifferenceTemporalExpression >> includesNothingFrom: aDateAndTime [
+
+	^ included includesNothingFrom: aDateAndTime
+]
+
 { #category : 'as yet unclassified' }
 REDifferenceTemporalExpression >> nextOccurrenceAfter: aDateAndTime [
 	| candidate |
@@ -58,6 +70,12 @@ REDifferenceTemporalExpression >> nextOccurrenceAfter: aDateAndTime [
 	[ candidate notNil and: [ excluded includes: candidate ] ] whileTrue: [
 		candidate := included nextOccurrenceAfter: candidate ].
 	^ candidate
+]
+
+{ #category : 'accessing' }
+REDifferenceTemporalExpression >> nextTimeAfter: aDateAndTime [
+
+	^ included nextTimeAfter: aDateAndTime
 ]
 
 { #category : 'printing' }

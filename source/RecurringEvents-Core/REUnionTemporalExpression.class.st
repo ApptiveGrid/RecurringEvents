@@ -32,8 +32,20 @@ REUnionTemporalExpression >> expressions: aCollection [
 ]
 
 { #category : 'testing' }
+REUnionTemporalExpression >> hasTimesOfDay [
+
+	^ expressions anySatisfy: [ :each | each hasTimesOfDay ]
+]
+
+{ #category : 'testing' }
 REUnionTemporalExpression >> includes: aDateAndTime [
 	^ expressions anySatisfy: [ :each | each includes: aDateAndTime ]
+]
+
+{ #category : 'testing' }
+REUnionTemporalExpression >> includesNothingFrom: aDateAndTime [
+
+	^ expressions allSatisfy: [ :each | each includesNothingFrom: aDateAndTime ]
 ]
 
 { #category : 'as yet unclassified' }
@@ -42,6 +54,17 @@ REUnionTemporalExpression >> nextOccurrenceAfter: aDateAndTime [
 	candidates := (expressions collect: [ :each | each nextOccurrenceAfter: aDateAndTime ])
 		reject: [ :each | each isNil ].
 	^ candidates ifEmpty: [ nil ] ifNotEmpty: [ candidates detectMin: [ :each | each ] ]
+]
+
+{ #category : 'accessing' }
+REUnionTemporalExpression >> nextTimeAfter: aDateAndTime [
+	"the earliest next time of my parts with times of day. A part without them has no time
+	to give: a day alone has no time of day"
+
+	| times |
+	times := ((expressions select: [ :each | each hasTimesOfDay ])
+		          collect: [ :each | each nextTimeAfter: aDateAndTime ]) reject: [ :each | each isNil ].
+	^ times ifEmpty: [ nil ] ifNotEmpty: [ times detectMin: [ :each | each ] ]
 ]
 
 { #category : 'printing' }

@@ -19,6 +19,25 @@ RERecurrenceTest >> every: aWeekdaySymbol from: aString [
 ]
 
 { #category : 'helpers' }
+RERecurrenceTest >> everyHourFrom: aString [
+	"every hour from the local time aString in Berlin on"
+
+	^ RERecurrence
+		  anchor: (self zoned: aString , '[Europe/Berlin]')
+		  rule: (self hourlyFrom: aString)
+]
+
+{ #category : 'helpers' }
+RERecurrenceTest >> hourlyFrom: aString [
+	"the rule every hour, counted from the local time aString"
+
+	^ REDurationExpression new
+		  duration: 1 hour;
+		  start: (self local: aString);
+		  yourself
+]
+
+{ #category : 'helpers' }
 RERecurrenceTest >> local: aString [
 	"a local time as the rule sees it, with offset zero"
 
@@ -108,6 +127,23 @@ RERecurrenceTest >> testAnEndBeforeTheTimeOfDayKeepsThatDayOut [
 ]
 
 { #category : 'tests' }
+RERecurrenceTest >> testAnHourlyScheduleIsReadFromJson [
+	"as the front end writes every hour: the start of the rule is the local time, with
+	offset zero"
+
+	| recurrence |
+	recurrence := RERecurrence fromJsonString:
+		'{"start": "2026-12-09T09:00:00+01:00[Europe/Berlin]", "rule": {"type": "duration", "every": "PT1H", "start": "2026-12-09T09:00:00+00:00"}}'.
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-09T09:23:00Z'))
+		equals: (self moment: '2026-12-09T10:00:00Z').
+	self
+		assert: ((RERecurrence fromJsonString: recurrence asJsonString) nextOccurrenceAfter:
+				 (self moment: '2026-12-09T10:00:00Z'))
+		equals: (self moment: '2026-12-09T11:00:00Z')
+]
+
+{ #category : 'tests' }
 RERecurrenceTest >> testAnIntervalOfMonthsKeepsTheTimeOfTheAnchor [
 	"every third month on the first: the interval answers the first of a month at midnight,
 	and the occurrence is at 9:00 nonetheless -- in winter and in summer"
@@ -136,6 +172,94 @@ RERecurrenceTest >> testAnOccurrenceIsNotAfterItself [
 		assert: ((self every: #Monday from: '2026-11-09T09:00:00[Europe/Berlin]')
 				 nextOccurrenceAfter: (self moment: '2026-11-16T08:00:00Z'))
 		equals: (self moment: '2026-11-23T08:00:00Z')
+]
+
+{ #category : 'tests' }
+RERecurrenceTest >> testEveryHourBeginsAtTheAnchor [
+
+	| recurrence |
+	recurrence := self everyHourFrom: '2026-12-09T09:00:00'.
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-01T00:00:00Z'))
+		equals: (self moment: '2026-12-09T08:00:00Z').
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-09T08:00:00Z'))
+		equals: (self moment: '2026-12-09T09:00:00Z').
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-09T09:23:00Z'))
+		equals: (self moment: '2026-12-09T10:00:00Z').
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-09T22:30:00Z'))
+		equals: (self moment: '2026-12-09T23:00:00Z')
+]
+
+{ #category : 'tests' }
+RERecurrenceTest >> testEveryHourEndsWithItsRange [
+
+	| recurrence |
+	recurrence := RERecurrence
+		              anchor: (self zoned: '2026-12-09T09:00:00[Europe/Berlin]')
+		              rule: (REIntersectionTemporalExpression new expressions: {
+					               (self hourlyFrom: '2026-12-09T09:00:00').
+					               (REAbsoluteRangeExpression new
+						                from: nil
+						                to: (self local: '2026-12-10T00:00:00')) }).
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-09T21:30:00Z'))
+		equals: (self moment: '2026-12-09T22:00:00Z').
+	self assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-09T22:00:00Z')) isNil
+]
+
+{ #category : 'tests' }
+RERecurrenceTest >> testEveryHourIsEveryFullHourOfTheClock [
+	"the clock goes back from 03:00 to 02:00 on 2026-10-25: 02:00 is the first of the two,
+	at 00:00Z, and the next full hour is 03:00, at 02:00Z"
+
+	| recurrence |
+	recurrence := self everyHourFrom: '2026-10-24T09:00:00'.
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-10-24T23:00:00Z'))
+		equals: (self moment: '2026-10-25T00:00:00Z').
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-10-25T00:00:00Z'))
+		equals: (self moment: '2026-10-25T02:00:00Z').
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-10-25T01:30:00Z'))
+		equals: (self moment: '2026-10-25T02:00:00Z')
+]
+
+{ #category : 'tests' }
+RERecurrenceTest >> testEveryHourOnWorkdaysSkipsTheWeekend [
+	"2026-12-11 is a Friday; after 23:00 on it comes Monday at 00:00"
+
+	| recurrence |
+	recurrence := RERecurrence
+		              anchor: (self zoned: '2026-12-11T09:00:00[Europe/Berlin]')
+		              rule: (REIntersectionTemporalExpression new expressions: {
+					               (self hourlyFrom: '2026-12-11T09:00:00').
+					               (REDayInWeekExpression new weekdays:
+						                #( #Monday #Tuesday #Wednesday #Thursday #Friday )) }).
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-11T21:30:00Z'))
+		equals: (self moment: '2026-12-11T22:00:00Z').
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-11T22:00:00Z'))
+		equals: (self moment: '2026-12-13T23:00:00Z')
+]
+
+{ #category : 'tests' }
+RERecurrenceTest >> testEveryHourOverTheJumpToSummerTime [
+	"the clock jumps from 02:00 to 03:00 on 2027-03-28: 02:00 is taken with the offset
+	before the jump, the moment 03:00 summer time is, and is there once"
+
+	| recurrence |
+	recurrence := self everyHourFrom: '2027-03-27T09:00:00'.
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2027-03-28T00:00:00Z'))
+		equals: (self moment: '2027-03-28T01:00:00Z').
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2027-03-28T01:00:00Z'))
+		equals: (self moment: '2027-03-28T02:00:00Z')
 ]
 
 { #category : 'tests' }

@@ -48,6 +48,13 @@ REAbsoluteRangeExpression >> includes: aDateAndTime [
 	^ true
 ]
 
+{ #category : 'testing' }
+REAbsoluteRangeExpression >> includesNothingFrom: aDateAndTime [
+	"past my end, nothing is included any more"
+
+	^ to notNil and: [ aDateAndTime >= to ]
+]
+
 { #category : 'accessing' }
 REAbsoluteRangeExpression >> nextOccurrenceAfter: aDateAndTime [
 	"Earliest DateAndTime strictly after aDateAndTime for which #includes: holds, or nil if

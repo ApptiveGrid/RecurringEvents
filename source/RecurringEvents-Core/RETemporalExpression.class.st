@@ -529,8 +529,24 @@ RETemporalExpression >> asRRuleString [
 ]
 
 { #category : 'testing' }
+RETemporalExpression >> hasTimesOfDay [
+	"whether the times of day I include matter, and not only the days. A rule over days
+	answers false, and RERecurrence puts its occurrences at the time of day of its anchor; a
+	rule that answers true gives its times itself (#nextTimeAfter:)"
+
+	^ false
+]
+
+{ #category : 'testing' }
 RETemporalExpression >> includes: aDateAndTime [
 	^ self subclassResponsibility
+]
+
+{ #category : 'testing' }
+RETemporalExpression >> includesNothingFrom: aDateAndTime [
+	"whether neither aDateAndTime nor any later time is one of mine: I have ended"
+
+	^ false
 ]
 
 { #category : 'accessing' }
@@ -541,6 +557,14 @@ RETemporalExpression >> nextOccurrence [
 { #category : 'as yet unclassified' }
 RETemporalExpression >> nextOccurrenceAfter: aDateAndTime [
 	self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+RETemporalExpression >> nextTimeAfter: aDateAndTime [
+	"the first time after aDateAndTime that can be one of mine, asked of a rule with times of
+	day (#hasTimesOfDay). Whether it is one is for #includes: to say"
+
+	^ self nextOccurrenceAfter: aDateAndTime
 ]
 
 { #category : 'rrule' }
