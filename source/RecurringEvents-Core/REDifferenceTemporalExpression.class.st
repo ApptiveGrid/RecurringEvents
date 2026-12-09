@@ -36,12 +36,6 @@ REDifferenceTemporalExpression >> excluded: anExpression [
 	excluded := anExpression
 ]
 
-{ #category : 'testing' }
-REDifferenceTemporalExpression >> hasTimesOfDay [
-
-	^ included hasTimesOfDay
-]
-
 { #category : 'accessing' }
 REDifferenceTemporalExpression >> included [
 	^ included
@@ -85,4 +79,10 @@ REDifferenceTemporalExpression >> printOn: aStream [
 	aStream nextPutAll: ' except '.
 	excluded printOn: aStream.
 	aStream nextPutAll: (String with: $))
+]
+
+{ #category : 'testing' }
+REDifferenceTemporalExpression >> recursWithinDay [
+
+	^ included recursWithinDay
 ]

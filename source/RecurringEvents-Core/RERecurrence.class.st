@@ -16,13 +16,13 @@ zero, and only the day it picks is turned back into a moment, at the anchor's ti
 Dates inside the rule -- the start of an interval, the bounds of a range -- are read the same
 way, as local times in my zone with offset zero.
 
-A rule with times of day (RETemporalExpression>>#hasTimesOfDay) -- every hour, every 30
-minutes on workdays -- gives its times itself, as local times in my zone, and I take each it
-includes from my anchor on (#nextTimeOfDayAfter:). The times are wall-clock times as well:
-every hour is every full hour a clock in my zone shows, so in the hour the clock goes back
-one of them is the first of the two, and in the hour it jumps over one is taken with the
-offset before the jump, as for a rule over days. Parts without times, such as weekdays or
-an end, only filter those times.
+A rule that recurs within a day (RETemporalExpression>>#recursWithinDay) -- every hour,
+every 30 minutes on workdays -- gives its times itself, as local times in my zone, and I
+take each it includes from my anchor on (#nextOccurrenceWithinDayAfter:). These are
+wall-clock times as well: every hour is every full hour a clock in my zone shows, so in the
+hour the clock goes back one of them is the first of the two, and in the hour it jumps over
+one is taken with the offset before the jump, as for a rule over days. Parts that do not
+recur within a day, such as weekdays or an end, only filter those times.
 
 In JSON I am the anchor as RFC 9557 under 'start' and the rule under 'rule':
 {""start"": ""2026-11-09T09:00:00+01:00[Europe/Berlin]"", ""rule"": {""type"": ""dayInWeek"", ...}}
@@ -127,7 +127,7 @@ RERecurrence >> nextOccurrenceAfter: aDateAndTime [
 	rule ifNil: [
 		moment := anchor asDateAndTime.
 		^ moment > aDateAndTime ifTrue: [ moment ] ].
-	rule hasTimesOfDay ifTrue: [ ^ self nextTimeOfDayAfter: aDateAndTime ].
+	rule recursWithinDay ifTrue: [ ^ self nextOccurrenceWithinDayAfter: aDateAndTime ].
 	probe := (self localTimeOn: (self firstDayAfter: aDateAndTime)) - (Duration days: 1).
 	[
 	found := rule nextOccurrenceAfter: probe.
@@ -140,8 +140,8 @@ RERecurrence >> nextOccurrenceAfter: aDateAndTime [
 ]
 
 { #category : 'private' }
-RERecurrence >> nextTimeOfDayAfter: aDateAndTime [
-	"#nextOccurrenceAfter: for a rule with times of day: the first time the rule gives and
+RERecurrence >> nextOccurrenceWithinDayAfter: aDateAndTime [
+	"#nextOccurrenceAfter: for a rule that recurs within a day: the first time the rule gives and
 	includes, from the local time of my anchor on, whose moment is strictly after the moment
 	aDateAndTime. A rule that has ended has none; so has one that includes none of its times
 	within ten years"

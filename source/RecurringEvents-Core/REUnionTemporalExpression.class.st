@@ -32,12 +32,6 @@ REUnionTemporalExpression >> expressions: aCollection [
 ]
 
 { #category : 'testing' }
-REUnionTemporalExpression >> hasTimesOfDay [
-
-	^ expressions anySatisfy: [ :each | each hasTimesOfDay ]
-]
-
-{ #category : 'testing' }
 REUnionTemporalExpression >> includes: aDateAndTime [
 	^ expressions anySatisfy: [ :each | each includes: aDateAndTime ]
 ]
@@ -58,11 +52,11 @@ REUnionTemporalExpression >> nextOccurrenceAfter: aDateAndTime [
 
 { #category : 'accessing' }
 REUnionTemporalExpression >> nextTimeAfter: aDateAndTime [
-	"the earliest next time of my parts with times of day. A part without them has no time
+	"the earliest next time of my parts that recur within a day. The other parts have no time
 	to give: a day alone has no time of day"
 
 	| times |
-	times := ((expressions select: [ :each | each hasTimesOfDay ])
+	times := ((expressions select: [ :each | each recursWithinDay ])
 		          collect: [ :each | each nextTimeAfter: aDateAndTime ]) reject: [ :each | each isNil ].
 	^ times ifEmpty: [ nil ] ifNotEmpty: [ times detectMin: [ :each | each ] ]
 ]
@@ -74,4 +68,10 @@ REUnionTemporalExpression >> printOn: aStream [
 		do: [ :each | each printOn: aStream ]
 		separatedBy: [ aStream nextPutAll: ' or ' ].
 	aStream nextPutAll: (String with: $))
+]
+
+{ #category : 'testing' }
+REUnionTemporalExpression >> recursWithinDay [
+
+	^ expressions anySatisfy: [ :each | each recursWithinDay ]
 ]

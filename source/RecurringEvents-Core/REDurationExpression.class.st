@@ -32,14 +32,6 @@ REDurationExpression >> duration: anObject [
 ]
 
 { #category : 'testing' }
-REDurationExpression >> hasTimesOfDay [
-	"my times are my start and every whole number of durations after it, at whatever time of
-	day that comes to"
-
-	^ true
-]
-
-{ #category : 'testing' }
 REDurationExpression >> includes: aDateAndTime [
 	^ aDateAndTime >= start and: [ ((aDateAndTime - start) / duration) isInteger ]
 ]
@@ -67,6 +59,14 @@ REDurationExpression >> printOn: aStream [
 	aStream
 		nextPutAll: 'every ';
 		nextPutAll: duration asString
+]
+
+{ #category : 'testing' }
+REDurationExpression >> recursWithinDay [
+	"my times are my start and every whole number of durations after it. Unless the duration
+	is a whole number of days, they come at more than one time of day"
+
+	^ (duration asNanoSeconds \\ 1 day asNanoSeconds) ~= 0
 ]
 
 { #category : 'accessing' }
