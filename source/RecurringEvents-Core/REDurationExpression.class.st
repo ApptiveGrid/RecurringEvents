@@ -13,7 +13,7 @@ Class {
 REDurationExpression class >> fromJsonDict: aDict [
 	^ self new
 		duration: (Duration fromISO8601Duration: (aDict at: 'every'));
-		start: (DateAndTime fromString: (aDict at: 'start'));
+		start: (self dateAndTimeFromString: (aDict at: 'start'));
 		yourself
 ]
 
