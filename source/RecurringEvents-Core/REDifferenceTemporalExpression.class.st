@@ -51,6 +51,12 @@ REDifferenceTemporalExpression >> includes: aDateAndTime [
 	^ (included includes: aDateAndTime) and: [ (excluded includes: aDateAndTime) not ]
 ]
 
+{ #category : 'testing' }
+REDifferenceTemporalExpression >> includesNothingFrom: aDateAndTime [
+
+	^ included includesNothingFrom: aDateAndTime
+]
+
 { #category : 'as yet unclassified' }
 REDifferenceTemporalExpression >> nextOccurrenceAfter: aDateAndTime [
 	| candidate |
@@ -60,6 +66,12 @@ REDifferenceTemporalExpression >> nextOccurrenceAfter: aDateAndTime [
 	^ candidate
 ]
 
+{ #category : 'accessing' }
+REDifferenceTemporalExpression >> nextTimeAfter: aDateAndTime [
+
+	^ included nextTimeAfter: aDateAndTime
+]
+
 { #category : 'printing' }
 REDifferenceTemporalExpression >> printOn: aStream [
 	aStream nextPutAll: (String with: $().
@@ -67,4 +79,10 @@ REDifferenceTemporalExpression >> printOn: aStream [
 	aStream nextPutAll: ' except '.
 	excluded printOn: aStream.
 	aStream nextPutAll: (String with: $))
+]
+
+{ #category : 'testing' }
+REDifferenceTemporalExpression >> recursWithinDay [
+
+	^ included recursWithinDay
 ]

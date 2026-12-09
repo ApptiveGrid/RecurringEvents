@@ -36,6 +36,12 @@ REDateAndTimeExpression >> includes: aDateAndTime [
 	^ dateAndTime = aDateAndTime
 ]
 
+{ #category : 'testing' }
+REDateAndTimeExpression >> includesNothingFrom: aDateAndTime [
+
+	^ aDateAndTime > dateAndTime
+]
+
 { #category : 'as yet unclassified' }
 REDateAndTimeExpression >> nextOccurrenceAfter: aDateAndTime [
 	^ aDateAndTime

@@ -44,9 +44,14 @@ REDurationExpression >> initialize [
 
 { #category : 'accessing' }
 REDurationExpression >> nextOccurrenceAfter: aDateAndTime [
-	^ aDateAndTime
-		ifNotNil: [ aDateAndTime + duration ]
-		ifNil: [ start ]
+	"the first of my times strictly after aDateAndTime: my start, or my start and a whole
+	number of durations after it, as #includes: has them"
+
+	| periods |
+	aDateAndTime ifNil: [ ^ start ].
+	aDateAndTime < start ifTrue: [ ^ start ].
+	periods := ((aDateAndTime - start) / duration) floor + 1.
+	^ start + (duration * periods)
 ]
 
 { #category : 'printing' }
@@ -54,6 +59,14 @@ REDurationExpression >> printOn: aStream [
 	aStream
 		nextPutAll: 'every ';
 		nextPutAll: duration asString
+]
+
+{ #category : 'testing' }
+REDurationExpression >> recursWithinDay [
+	"my times are my start and every whole number of durations after it. Unless the duration
+	is a whole number of days, they come at more than one time of day"
+
+	^ (duration asNanoSeconds \\ 1 day asNanoSeconds) ~= 0
 ]
 
 { #category : 'accessing' }

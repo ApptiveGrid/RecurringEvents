@@ -51,6 +51,16 @@ REDurationExpressionTest >> testNextOccurrenceAdvancesByDuration [
 ]
 
 { #category : 'tests' }
+REDurationExpressionTest >> testNextOccurrenceKeepsTheGridOfTheStart [
+	| start expr |
+	start := DateAndTime year: 2026 month: 1 day: 1.
+	expr := REDurationExpression new duration: (Duration days: 7).
+	expr instVarNamed: #start put: start.
+	self assert: (expr nextOccurrenceAfter: start + (Duration days: 10)) equals: start + (Duration days: 14).
+	self assert: (expr nextOccurrenceAfter: start - (Duration days: 1)) equals: start
+]
+
+{ #category : 'tests' }
 REDurationExpressionTest >> testNextOccurrenceWithNilArgumentReturnsStart [
 	| start expr |
 	start := DateAndTime year: 2026 month: 1 day: 1.

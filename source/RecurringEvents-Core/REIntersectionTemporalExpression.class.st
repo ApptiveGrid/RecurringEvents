@@ -36,6 +36,12 @@ REIntersectionTemporalExpression >> includes: aDateAndTime [
 	^ expressions allSatisfy: [ :each | each includes: aDateAndTime ]
 ]
 
+{ #category : 'testing' }
+REIntersectionTemporalExpression >> includesNothingFrom: aDateAndTime [
+
+	^ expressions anySatisfy: [ :each | each includesNothingFrom: aDateAndTime ]
+]
+
 { #category : 'private' }
 REIntersectionTemporalExpression >> maxNextOccurrenceAfter: aDateAndTime [
 	"Answers the latest of each sub-expression's next occurrence after aDateAndTime, or nil if any sub-expression has no further occurrence."
@@ -57,6 +63,19 @@ REIntersectionTemporalExpression >> nextOccurrenceAfter: aDateAndTime [
 	^ candidate
 ]
 
+{ #category : 'accessing' }
+REIntersectionTemporalExpression >> nextTimeAfter: aDateAndTime [
+	"the earliest next time of my parts that recur within a day. The other parts only filter
+	those times (#includes:): every hour on workdays is every hour, of which the workdays
+	count"
+
+	| times |
+	times := (expressions select: [ :each | each recursWithinDay ])
+		         collect: [ :each | each nextTimeAfter: aDateAndTime ].
+	(times isEmpty or: [ times includes: nil ]) ifTrue: [ ^ nil ].
+	^ times detectMin: [ :each | each ]
+]
+
 { #category : 'printing' }
 REIntersectionTemporalExpression >> printOn: aStream [
 	aStream nextPutAll: (String with: $().
@@ -64,4 +83,10 @@ REIntersectionTemporalExpression >> printOn: aStream [
 		do: [ :each | each printOn: aStream ]
 		separatedBy: [ aStream nextPutAll: ' and ' ].
 	aStream nextPutAll: (String with: $))
+]
+
+{ #category : 'testing' }
+REIntersectionTemporalExpression >> recursWithinDay [
+
+	^ expressions anySatisfy: [ :each | each recursWithinDay ]
 ]
