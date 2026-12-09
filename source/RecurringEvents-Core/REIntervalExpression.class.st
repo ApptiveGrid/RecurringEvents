@@ -15,7 +15,7 @@ Class {
 REIntervalExpression class >> fromJsonDict: aDict [
 	| expr |
 	expr := self new
-		start: (DateAndTime fromString: (aDict at: 'start'))
+		start: (self dateAndTimeFromString: (aDict at: 'start'))
 		unit: (aDict at: 'unit') asSymbol
 		interval: (aDict at: 'interval').
 	(aDict includesKey: 'wkst')

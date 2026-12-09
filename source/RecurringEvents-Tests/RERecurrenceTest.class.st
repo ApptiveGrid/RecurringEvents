@@ -144,6 +144,22 @@ RERecurrenceTest >> testAnHourlyScheduleIsReadFromJson [
 ]
 
 { #category : 'tests' }
+RERecurrenceTest >> testAnHourlyScheduleIsReadWithoutOffsets [
+	"the start and the start of the rule may both leave the offset out: the zone gives the
+	one, and the other is a local time"
+
+	| recurrence |
+	recurrence := RERecurrence fromJsonString:
+		'{"start": "2026-12-09T09:00:00[Europe/Berlin]", "rule": {"type": "duration", "every": "PT1H", "start": "2026-12-09T09:00:00"}}'.
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-01T00:00:00Z'))
+		equals: (self moment: '2026-12-09T08:00:00Z').
+	self
+		assert: (recurrence nextOccurrenceAfter: (self moment: '2026-12-09T09:23:00Z'))
+		equals: (self moment: '2026-12-09T10:00:00Z')
+]
+
+{ #category : 'tests' }
 RERecurrenceTest >> testAnIntervalOfMonthsKeepsTheTimeOfTheAnchor [
 	"every third month on the first: the interval answers the first of a month at midnight,
 	and the occurrence is at 9:00 nonetheless -- in winter and in summer"

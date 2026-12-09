@@ -6,6 +6,21 @@ Class {
 }
 
 { #category : 'tests' }
+RETemporalExpressionJsonTest >> testADateWithoutAnOffsetIsALocalTimeWithOffsetZero [
+	"whatever offset the image has"
+
+	| duration range |
+	duration := RETemporalExpression fromJsonString:
+		'{"type": "duration", "every": "PT1H", "start": "2026-12-09T09:00:00"}'.
+	self assert: duration start equals: (DateAndTime fromString: '2026-12-09T09:00:00Z').
+	self assert: duration start offset equals: Duration zero.
+	range := RETemporalExpression fromJsonString:
+		'{"type": "absoluteRange", "to": "2026-12-10T00:00:00", "from": "2026-12-01T00:00:00+01:00"}'.
+	self assert: range to equals: (DateAndTime fromString: '2026-12-10T00:00:00Z').
+	self assert: range from equals: (DateAndTime fromString: '2026-11-30T23:00:00Z')
+]
+
+{ #category : 'tests' }
 RETemporalExpressionJsonTest >> testAbsoluteRangeRoundTrip [
 	| expr roundtripped from to |
 	from := DateAndTime year: 2026 month: 1 day: 1.

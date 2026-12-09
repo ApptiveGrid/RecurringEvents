@@ -10,7 +10,7 @@ Class {
 
 { #category : 'json' }
 REDateAndTimeExpression class >> fromJsonDict: aDict [
-	^ self new dateAndTime: (DateAndTime fromString: (aDict at: 'at'))
+	^ self new dateAndTime: (self dateAndTimeFromString: (aDict at: 'at'))
 ]
 
 { #category : 'json' }

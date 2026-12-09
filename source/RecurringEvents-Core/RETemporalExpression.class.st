@@ -69,6 +69,18 @@ RETemporalExpression class >> applyExceptions: aBaseExpression exdates: exdateCo
 	^ result
 ]
 
+{ #category : 'json' }
+RETemporalExpression class >> dateAndTimeFromString: aString [
+	"a date and time inside a rule, read from JSON. With an offset it is read as it says;
+	without one it is a local time and gets offset zero, as every local time a recurrence
+	asks the rule about (RERecurrence). DateAndTime alone would take the image's own offset,
+	and the rule would come out differently on every server"
+
+	^ DateAndTime fromString: ((REZonedDateAndTime hasOffset: aString)
+			   ifTrue: [ aString ]
+			   ifFalse: [ aString , 'Z' ])
+]
+
 { #category : 'icalendar' }
 RETemporalExpression class >> extractICalendarExceptionsFrom: anExpression [
 	"Inverse of applyExceptions:exdates:rdates: - returns {ruleExpression. exdates. rdates}."

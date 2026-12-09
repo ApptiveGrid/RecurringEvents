@@ -12,8 +12,8 @@ Class {
 { #category : 'json' }
 REAbsoluteRangeExpression class >> fromJsonDict: aDict [
 	^ self new
-		from: ((aDict includesKey: 'from') ifTrue: [ DateAndTime fromString: (aDict at: 'from') ])
-		to: ((aDict includesKey: 'to') ifTrue: [ DateAndTime fromString: (aDict at: 'to') ])
+		from: ((aDict includesKey: 'from') ifTrue: [ self dateAndTimeFromString: (aDict at: 'from') ])
+		to: ((aDict includesKey: 'to') ifTrue: [ self dateAndTimeFromString: (aDict at: 'to') ])
 ]
 
 { #category : 'json' }
